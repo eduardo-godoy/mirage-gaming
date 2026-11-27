@@ -1,0 +1,41 @@
+2026-11-27 09:02:57 | INFO | Programa inicado. Tabla 'productos' verificado.
+2026-11-27 09:03:34 | INFO | Producto registrado: Holis (cant: 1, precio: 1000.0)
+2026-11-27 09:03:37 | INFO | Se consultó el listado de productos.
+2026-11-27 09:03:49 | INFO | Se consultó el listado de productos.
+2026-11-27 09:04:27 | INFO | Producto actualizado: ID 1 (Mouse)
+2026-11-27 09:04:30 | INFO | Se consultó el listado de productos.
+2026-11-27 09:04:39 | INFO | Programa finalizado.
+2026-11-27 09:04:42 | INFO | Programa inicado. Tabla 'productos' verificado.
+2026-11-27 09:04:45 | INFO | Se consultó el listado de productos.
+2026-11-27 09:05:16 | INFO | Se consultó el listado de productos.
+2026-11-27 09:05:33 | WARNING | Producto eliminado: ID 1 (Mouse)
+2026-11-27 09:14:19 | INFO | Programa inicado. Tabla 'productos' verificado.
+2026-11-27 09:15:00 | INFO | Producto registrado: Holis (cant: 10, precio: 140.0)
+2026-11-27 09:19:36 | INFO | Programa inicado. Tabla 'productos' verificado.
+2026-11-27 09:19:54 | INFO | Producto registrado: Mouse (cant: 10, precio: 1500.0)
+2026-11-27 09:21:12 | INFO | Producto registrado: Teclado (cant: 5, precio: 0.0)
+2026-11-27 09:21:18 | INFO | Se consultó el listado de productos.
+2026-11-27 09:21:27 | INFO | Se consultó el listado de productos.
+2026-11-27 09:22:22 | INFO | Producto actualizado: ID 2 (Monitor)
+2026-11-27 09:23:13 | WARNING | Producto eliminado: ID 2 (Monitor)
+2026-11-27 09:25:02 | INFO | Se consultó el listado de productos.
+2026-11-27 09:25:17 | INFO | Programa inicado. Tabla 'productos' verificado.
+2026-11-27 09:25:26 | WARNING | Producto eliminado: ID 4 (Teclado)
+2026-11-27 09:28:15 | INFO | Programa inicado. Tabla 'productos' verificado.
+2026-11-27 09:28:30 | INFO | Producto registrado: MOuse (cant: 1, precio: 12.0)
+2026-11-27 09:28:45 | INFO | Se consultó el listado de productos.
+2026-11-27 09:29:11 | WARNING | Producto eliminado: ID 3 (Mouse)
+2026-11-27 09:29:31 | INFO | Se consultó el listado de productos.
+2026-11-27 09:29:57 | INFO | Producto registrado: teclado (cant: 10, precio: 1000.0)
+2026-11-27 09:30:18 | INFO | Se consultó el listado de productos.
+2026-11-27 09:37:57 | INFO | Programa inicado. Tabla 'productos' verificado.
+2026-11-27 09:38:28 | INFO | Producto registrado: Mouse Logitech (cant: 25, precio: 1500.0)
+2026-11-27 09:38:57 | INFO | Producto registrado: Teclado Redragon (cant: 15, precio: 2000.0)
+2026-11-27 09:39:39 | INFO | Producto registrado: Monitor Samsung (cant: 5, precio: 10000.0)
+2026-11-27 09:40:39 | INFO | Producto registrado: Auriculares Razer (cant: 55, precio: 1000.0)
+2026-11-27 09:40:43 | INFO | Se consultó el listado de productos.
+2026-11-27 09:40:58 | WARNING | Producto eliminado: ID 5 (MOuse)
+2026-11-27 09:41:02 | INFO | Se consultó el listado de productos.
+2026-11-27 09:41:13 | WARNING | Producto eliminado: ID 6 (teclado)
+2026-11-27 09:41:15 | INFO | Se consultó el listado de productos.
+2026-11-27 09:41:29 | INFO | Programa finalizado.

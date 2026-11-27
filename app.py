@@ -1,192 +1,303 @@
-productos = []
+# _IMPORTACION
+import sqlite3
+import os 
+from colorama import Fore,init, Style
+from datetime import datetime
 
-while True:
-    print("=" * 40)
-    print("Sistema de gestion de productos - Mirage Gaming")
-    print("=" * 40)
-    print("1. Agregar Productos")
-    print("2. Mostrar Productos")
-    print("3. Buscar Productos")
-    print("4. Eliminar Productos")
-    print("5. Salir")
+init(autoreset=True) 
 
-    option = input("Elegí una opción (del 1 al 5): ").strip()
+# Config
+ 
+RUTA_DB = "inventario.db"
+CARPETA_LOGS = "logs"
+RUTA_LOG = f"{CARPETA_LOGS}/inventario.log"
 
-    # ==========================================
-    # AGREGAR PRODUCTO
-    # ==========================================
-    if option == "1":
+os.makedirs(CARPETA_LOGS, exist_ok=True)
 
-        while True:
-            print("\n--- Agregar Producto ---")
+def registrar_log(nivel, mensaje):
+    """ agrega uina linea al archivo .log """
+    fecha_hora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    linea = f"{fecha_hora} | {nivel} | {mensaje}\n"
+    with open(RUTA_LOG,"a",encoding="utf-8") as archivo:
+        archivo.write(linea)
 
-            nombre = input("Nombre del producto: ").strip()
-            while nombre == "":
-                print("Por favor completar el campo Nombre")
-                nombre = input("Nombre del producto: ").strip()
+# Msj por colorama
 
-            categoria = input("Categoria del producto: ").strip()
-            while categoria == "":
-                print("Por favor completar el campo Categoria")
-                categoria = input("Categoria del producto: ").strip()
+def mostrar_exito(texto):
+    print(Fore.GREEN + f"✔ {texto}")  # ✔ producto agregado correctamente
 
-            precio_str = input("Precio (sin centavos): ").strip()
+def mostrar_error(texto):
+    print(Fore.RED + f"✘ {texto}")
 
-            while not precio_str.isdigit() or int(precio_str) <= 0:
-                print("Error, el precio tiene que ser un número entero mayor a 0")
-                precio_str = input("Precio (sin centavos): ").strip()
+def mostrar_aviso(texto):
+    print(Fore.YELLOW + f"! {texto}")
 
-            precio = int(precio_str)
+def mostrar_titulo(texto):
+    print()
+    print(Fore.CYAN + Style.BRIGHT + f"=== {texto} ===")
 
-            datos = [nombre, categoria, precio]
-            productos.append(datos)
+# BASE DE DATOS 
+def ejecutar_consulta(sql, parametros = (), traer_datos=False):
+    conexion = sqlite3.connect(RUTA_DB)
+    try:
+        cursor = conexion.cursor()
+        cursor.execute(sql, parametros)
 
-            print("\n¡Producto agregado exitosamente!")
+        if traer_datos:
+            return cursor.fetchall()
 
-            # Submenú después de agregar
-            print("\n¿Qué querés hacer ahora?")
-            print("1. Volver al menú principal")
-            print("2. Agregar otro producto")
+        conexion.commit()
+        return cursor.rowcount
+    except sqlite3.Error as error:
+        mostrar_error(f"Error en la base de datos: {error}")
+        registrar_log("ERROR", f"Base de datos: {error}")
+        return [] if traer_datos else 0
+    finally:
+        conexion.close()
 
-            opcion_agregar = input("Elegí una opción (1 o 2): ").strip()
+def crear_tabla():
+    sql = """
+        CREATE TABLE IF NOT EXISTS productos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre TEXT NOT NULL,
+            descripcion TEXT,
+            cantidad INTEGER NOT NULL,
+            precio REAL NOT NULL,
+            categoria TEXT
+        )
+    """
+    ejecutar_consulta(sql)
+    registrar_log("INFO","Programa inicado. Tabla 'productos' verificado.")
 
-            while opcion_agregar not in ["1", "2"]:
-                print("Opción inválida. Elegí 1 o 2.")
-                opcion_agregar = input("Elegí una opción (1 o 2): ").strip()
+# Validaciones 
 
-            if opcion_agregar == "1":
-                break
+def pedir_texto(mensaje, actual=None):
+    while True:
+        if actual is not None:
+            texto = input(f"{mensaje} [{actual}]: ").strip()
 
-    # ==========================================
-    # MOSTRAR PRODUCTOS
-    # ==========================================
-    elif option == "2":
-        print("\n--- Lista de Productos ---")
+            if texto == "":
+                if actual != "":
+                    return actual
 
-        if len(productos) == 0:
-            print("No hay productos cargados.")
+                mostrar_error("Este campo es obligatorio.")
+                continue
+
+            return texto
+
+        texto = input(f"{mensaje}: ").strip()
+
+        if texto == "":
+            mostrar_error("Este campo es obligatorio.")
+            continue
+
+        return texto
+
+def pedir_entero(mensaje, actual=None):
+    while True:
+        if actual is not None:
+            texto = input(f"{mensaje} [{actual}]: ").strip()
+            if texto == "":
+                return actual
         else:
-            for i in range(len(productos)):
-                print(
-                    f"ID: {i+1} - Nombre: {productos[i][0]} - "
-                    f"Categoria: {productos[i][1]} - Precio: ${productos[i][2]}"
-                )
+            texto = input(f"{mensaje}: ").strip()
 
-    # ==========================================
-    # BUSCAR PRODUCTO
-    # ==========================================
-    elif option == "3":
+        try:
+            numero = int(texto)
+            if numero < 0:
+                mostrar_error("El número no puede ser negativo.")
+                continue
+            return numero
+        except ValueError:
+            mostrar_error("Ingresá un número entero válido (ej: 10).")
 
-        while True:
-            print("\n--- Buscar Producto ---")
+def pedir_decimal(mensaje, actual=None):
+    while True:
+        if actual is not None:
+            texto = input(f"{mensaje} [{actual}]: ").strip()
+            if texto == "":
+                return actual
+        else:
+            texto = input(f"{mensaje}: ").strip()
 
-            if len(productos) == 0:
-                print("No hay productos cargados.")
-                break
+        try:
+            numero = float(texto.replace(",", "."))
+            if numero < 0:
+                mostrar_error("El número no puede ser negativo.")
+                continue
+            return numero
+        except ValueError:
+            mostrar_error("Ingresá un número válido (ej: 1500.50).")
 
-            busqueda = input(
-                "Nombre del producto a buscar: "
-            ).strip().lower()
+def confirmar(mensaje: str) -> bool:
+    while True:
+        respuesta = input(f"{mensaje} (si = Sí / no = No): ").strip().lower()
 
-            while busqueda == "":
-                print("Por favor ingrese un término de búsqueda.")
-                busqueda = input(
-                    "Nombre del producto a buscar: "
-                ).strip().lower()
+        if respuesta == "si":
+            return True
+        elif respuesta == "no":
+            return False
+        else:
+            mostrar_error("Respuesta inválida. Ingresá S o N.")
 
-            encontrado = 0
+# Logica de CRUD 
+# Leer productos
 
-            for i in range(len(productos)):
-                if busqueda in productos[i][0].lower():
-                    print(
-                        f"ID: {i+1} - Nombre: {productos[i][0]} - "
-                        f"Categoría: {productos[i][1]} - "
-                        f"Precio: ${productos[i][2]}"
-                    )
-                    encontrado += 1
+def mostrar_tabla(productos):
+    if not productos:
+        mostrar_aviso("No hay productos para mostrar.")
+        return
 
-            if encontrado == 0:
-                print("No se encontró ningún resultado.")
+    encabezado = f"{'ID':<5}{'NOMBRE':<22}{'CANT.':<8}{'PRECIO':<12}{'CATEGORÍA':<16}DESCRIPCIÓN"
+    print(Fore.CYAN + Style.BRIGHT + encabezado)
+    print(Fore.CYAN + "-" * 85)
 
-            # Submenú después de buscar
-            print("\n¿Qué querés hacer ahora?")
-            print("1. Volver al menú principal")
-            print("2. Buscar otro producto")
+    for producto in productos:
+        id_, nombre, descripcion, cantidad, precio, categoria = producto
+        print(
+            f"{id_:<5}{nombre[:20]:<22}{cantidad:<8}"
+            f"${precio:<11.2f}{(categoria or '')[:14]:<16}{descripcion or ''}"
+        )
 
-            opcion_buscar = input("Elegí una opción (1 o 2): ").strip()
+    print(Fore.CYAN + "-" * 85)
+    print(f"Total: {len(productos)} producto(s)")
 
-            while opcion_buscar not in ["1", "2"]:
-                print("Opción inválida. Elegí 1 o 2.")
-                opcion_buscar = input("Elegí una opción (1 o 2): ").strip()
+def obtener_producto_por_id(id_producto):
+    resultado = ejecutar_consulta(
+        "SELECT * FROM productos WHERE id = ?", (id_producto,), traer_datos=True
+    )
+    return resultado[0] if resultado else None
 
-            if opcion_buscar == "1":
-                break
+# Funciones 
+# ( CREATE, READ, UPDATE, DELETE, en ese orden estan las funciones )
 
-    # ==========================================
-    # ELIMINAR PRODUCTO
-    # ==========================================
-    elif option == "4":
+def registrar_producto():
+    mostrar_titulo("REGISTRAR PRODUCTO")
+    nombre = pedir_texto("Nombre")
+    descripcion = pedir_texto("Descripción")
+    cantidad = pedir_entero("Cantidad")
+    precio = pedir_decimal("Precio")
+    categoria = pedir_texto("Categoría")
 
-        while True:
-            print("\n--- Eliminar Producto ---")
+    sql = """
+        INSERT INTO productos (nombre, descripcion, cantidad, precio, categoria)
+        VALUES (?, ?, ?, ?, ?)
+    """
+    filas = ejecutar_consulta(sql, (nombre, descripcion, cantidad, precio, categoria))
+    if filas > 0:
+        mostrar_exito(f"Producto '{nombre}' registrado correctamente.")
+        registrar_log("INFO", f"Producto registrado: {nombre} (cant: {cantidad}, precio: {precio})")
 
-            if len(productos) == 0:
-                print("No hay productos cargados.")
-                break
+def ver_productos():
+    mostrar_titulo("LISTADO DE PRODUCTOS")
+    productos = ejecutar_consulta("SELECT * FROM productos ORDER BY id", traer_datos=True)
+    mostrar_tabla(productos)
+    registrar_log("INFO", "Se consultó el listado de productos.")
 
-            for i in range(len(productos)):
-                print(
-                    f"ID: {i+1} - Nombre: {productos[i][0]} - "
-                    f"Categoria: {productos[i][1]} - "
-                    f"Precio: ${productos[i][2]}"
-                )
+def actualizar_producto():
+    mostrar_titulo("ACTUALIZAR PRODUCTO")
+    id_producto = pedir_entero("ID del producto a actualizar")
+    producto = obtener_producto_por_id(id_producto)
 
-            id_eliminar = input(
-                "\nNúmero de ID del producto a eliminar: "
-            ).strip()
+    if producto is None:
+        mostrar_error(f"No existe un producto con ID {id_producto}.")
+        return
 
-            while (
-                not id_eliminar.isdigit()
-                or int(id_eliminar) < 1
-                or int(id_eliminar) > len(productos)
-            ):
-                print(
-                    f"Por favor ingrese un ID válido entre 1 y {len(productos)}"
-                )
-                id_eliminar = input(
-                    "Número de ID del producto a eliminar: "
-                ).strip()
+    _, nombre, descripcion, cantidad, precio, categoria = producto
 
-            posicion = int(id_eliminar) - 1
-            eliminado = productos.pop(posicion)
+    mostrar_aviso("Presioná Enter para mantener el valor actual.")
+    nuevo_nombre = pedir_texto("Nombre", actual=nombre)
+    nueva_descripcion = pedir_texto("Descripción", actual=descripcion or "")
+    nueva_cantidad = pedir_entero("Cantidad", actual=cantidad)
+    nuevo_precio = pedir_decimal("Precio", actual=precio)
+    nueva_categoria = pedir_texto("Categoría", actual=categoria or "")
 
-            print(f"\nProducto eliminado: {eliminado[0]}")
+    sql = """
+        UPDATE productos
+        SET nombre = ?, descripcion = ?, cantidad = ?, precio = ?, categoria = ?
+        WHERE id = ?
+    """
+    filas = ejecutar_consulta(sql, (nuevo_nombre, nueva_descripcion, nueva_cantidad, nuevo_precio, nueva_categoria, id_producto))
+    if filas > 0:
+        mostrar_exito("Producto actualizado correctamente.")
+        registrar_log("INFO", f"Producto actualizado: ID {id_producto} ({nuevo_nombre})")
 
-            # Submenú después de eliminar
-            print("\n¿Qué querés hacer ahora?")
-            print("1. Volver al menú principal")
-            print("2. Eliminar otro producto")
+def eliminar_producto():
+    
+    mostrar_titulo("ELIMINAR PRODUCTO")
+    id_producto = pedir_entero("ID del producto a eliminar")
+    producto = obtener_producto_por_id(id_producto)
 
-            opcion_eliminar = input("Elegí una opción (1 o 2): ").strip()
+    if producto is None:
+        mostrar_error(f"No existe un producto con ID {id_producto}.")
+        return
 
-            while opcion_eliminar not in ["1", "2"]:
-                print("Opción inválida. Elegí 1 o 2.")
-                opcion_eliminar = input(
-                    "Elegí una opción (1 o 2): "
-                ).strip()
+    mostrar_tabla([producto])
+    if not confirmar("¿Seguro que querés eliminarlo?"):
+        mostrar_aviso("Eliminación cancelada.")
+        return
 
-            if opcion_eliminar == "1":
-                break
+    filas = ejecutar_consulta("DELETE FROM productos WHERE id = ?", (id_producto,))
+    if filas > 0:
+        mostrar_exito("Producto eliminado correctamente.")
+        registrar_log("WARNING", f"Producto eliminado: ID {id_producto} ({producto[1]})")
 
-    # ==========================================
-    # SALIR
-    # ==========================================
-    elif option == "5":
-        print("\nPrograma finalizado. ¡Hasta luego!")
-        break
+def repetir_accion(funcion, mensaje):
 
-    # ==========================================
-    # OPCIÓN INVÁLIDA
-    # ==========================================
-    else:
-        print("\nOpción inválida. Seleccione una opción del 1 al 5.")
+    while True:
+        funcion()
+
+        print("\n¿Qué querés hacer ahora?")
+        print(f"1. {mensaje}")
+        print("2. Volver al menú principal")
+
+        opcion = input("Elegí una opción (1 o 2): ").strip()
+
+        while opcion not in ["1", "2"]:
+            mostrar_error("Opción inválida. Elegí 1 o 2.")
+            opcion = input("Elegí una opción (1 o 2): ").strip()
+
+        if opcion == "2":
+            break
+
+def mostrar_menu():
+    print()
+    print(Fore.MAGENTA + Style.BRIGHT + "╔══════════════════════════════════╗")
+    print(Fore.MAGENTA + Style.BRIGHT + "║       SISTEMA DE INVENTARIO      ║")
+    print(Fore.MAGENTA + Style.BRIGHT + "╚══════════════════════════════════╝")
+    print("1. Registrar producto")
+    print("2. Ver productos")
+    print("3. Actualizar producto")
+    print("4. Eliminar producto")
+    print("0. Salir")
+
+def main():
+    crear_tabla()
+
+    acciones = {
+        "1": (registrar_producto, "Registrar otro producto"),
+        "2": (ver_productos, "Consultar nuevamente el listado"),
+        "3": (actualizar_producto, "Actualizar otro producto"),
+        "4": (eliminar_producto, "Eliminar otro producto"),
+    }
+
+    while True:
+        mostrar_menu()
+
+        opcion = input("Elegí una opción: ").strip()
+
+        if opcion == "0":
+            registrar_log("INFO", "Programa finalizado.")
+            print(Fore.CYAN + "¡Hasta luego!")
+            break
+
+        elif opcion in acciones:
+            funcion, mensaje = acciones[opcion]
+
+            repetir_accion(funcion, mensaje)
+
+        else:
+            mostrar_error("Opción inválida. Probá de nuevo.")
+
+if __name__ == "__main__":
+    main()
