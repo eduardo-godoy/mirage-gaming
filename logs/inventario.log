@@ -39,3 +39,17 @@
 2026-11-27 09:41:13 | WARNING | Producto eliminado: ID 6 (teclado)
 2026-11-27 09:41:15 | INFO | Se consultó el listado de productos.
 2026-11-27 09:41:29 | INFO | Programa finalizado.
+2026-11-27 10:14:12 | INFO | Programa inicado. Tabla 'productos' verificado.
+2026-11-27 10:14:15 | INFO | Se consultó el listado de productos.
+2026-11-27 10:14:16 | INFO | Se consultó el listado de productos.
+2026-11-27 10:14:33 | INFO | Producto registrado: asdasd (cant: 1, precio: 1.0)
+2026-11-27 10:14:50 | INFO | Se buscó el producto ID 8.
+2026-11-27 10:15:04 | INFO | Reporte de stock generado (límite: 5).
+2026-11-27 10:15:16 | INFO | Reporte de stock generado (límite: 15).
+2026-11-27 10:15:36 | WARNING | Producto eliminado: ID 11 (asdasd)
+2026-11-27 10:15:57 | INFO | Producto registrado: asdasd (cant: 1, precio: 1.0)
+2026-11-27 10:16:04 | INFO | Producto registrado: asd (cant: 1, precio: 12.0)
+2026-11-27 10:16:23 | WARNING | Producto eliminado: ID 12 (asdasd)
+2026-11-27 10:16:53 | WARNING | Producto eliminado: ID 13 (asd)
+2026-11-27 10:17:02 | INFO | Se consultó el listado de productos.
+2026-11-27 10:17:16 | INFO | Programa finalizado.

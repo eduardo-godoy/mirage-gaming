@@ -131,11 +131,11 @@ def pedir_decimal(mensaje, actual=None):
 
 def confirmar(mensaje: str) -> bool:
     while True:
-        respuesta = input(f"{mensaje} (si = Sí / no = No): ").strip().lower()
+        respuesta = input(f"{mensaje} ( S  = Sí / N = No): ").strip().lower()
 
-        if respuesta == "si":
+        if respuesta == "s":
             return True
-        elif respuesta == "no":
+        elif respuesta == "n":
             return False
         else:
             mostrar_error("Respuesta inválida. Ingresá S o N.")
@@ -169,7 +169,7 @@ def obtener_producto_por_id(id_producto):
     return resultado[0] if resultado else None
 
 # Funciones 
-# ( CREATE, READ, UPDATE, DELETE, en ese orden estan las funciones )
+# ( CREATE, READ, UPDATE, DELETE, BUSCAR POR ID Y REPORTE en ese orden estan las funciones )
 
 def registrar_producto():
     mostrar_titulo("REGISTRAR PRODUCTO")
@@ -222,7 +222,7 @@ def actualizar_producto():
         mostrar_exito("Producto actualizado correctamente.")
         registrar_log("INFO", f"Producto actualizado: ID {id_producto} ({nuevo_nombre})")
 
-def eliminar_producto():
+def eliminar_producto():    
     
     mostrar_titulo("ELIMINAR PRODUCTO")
     id_producto = pedir_entero("ID del producto a eliminar")
@@ -241,6 +241,28 @@ def eliminar_producto():
     if filas > 0:
         mostrar_exito("Producto eliminado correctamente.")
         registrar_log("WARNING", f"Producto eliminado: ID {id_producto} ({producto[1]})")
+
+def buscar_producto():
+    mostrar_titulo("BUSCAR PRODUCTO POR ID")
+    id_producto = pedir_entero("ID del producto a buscar")
+    producto = obtener_producto_por_id(id_producto)
+
+    if producto is None:
+        mostrar_error(f"No existe un producto con ID {id_producto}.")
+    else:
+        mostrar_tabla([producto])
+        registrar_log("INFO", f"Se buscó el producto ID {id_producto}.")
+
+def reporte_bajo_stock():
+    mostrar_titulo("REPORTE DE BAJO STOCK")
+    limite = pedir_entero("Mostrar productos con cantidad igual o inferior a")
+    sql = "SELECT * FROM productos WHERE cantidad <= ? ORDER BY cantidad ASC"
+    productos = ejecutar_consulta(sql, (limite,), traer_datos=True)
+    
+    mostrar_tabla(productos)
+    registrar_log("INFO", f"Reporte de stock generado (límite: {limite}).")
+
+# ( Funcion que repite una accion si el usuario lo desea como eliminar o agregar un producto )
 
 def repetir_accion(funcion, mensaje):
 
@@ -269,6 +291,8 @@ def mostrar_menu():
     print("2. Ver productos")
     print("3. Actualizar producto")
     print("4. Eliminar producto")
+    print("5. Buscar producto por ID")
+    print("6. Reporte de bajo stock")
     print("0. Salir")
 
 def main():
@@ -279,6 +303,8 @@ def main():
         "2": (ver_productos, "Consultar nuevamente el listado"),
         "3": (actualizar_producto, "Actualizar otro producto"),
         "4": (eliminar_producto, "Eliminar otro producto"),
+        "5": (buscar_producto, "Buscar otro producto"),
+        "6": (reporte_bajo_stock, "Generar otro reporte"),
     }
 
     while True:
